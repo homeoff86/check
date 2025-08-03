@@ -1,0 +1,8 @@
+command /keyall:
+    permission: op
+    permission message: &cYou Dont have permission to execute this command
+    trigger:
+        make console execute command  "crate key giveall insane 1 "
+        make console execute command  "crate key giveall immortal 1 "
+        make console execute command  "crate key giveall mvp 1 "
+        make console execute command  "crate key giveall vip 1 "

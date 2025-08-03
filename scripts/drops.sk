@@ -1,0 +1,5 @@
+on death of player:
+    cancel drops
+    set {_drops::*} to items in victim's inventory
+    loop {_drops::*}:
+        drop loop-value at location at victim without velocity 

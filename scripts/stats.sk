@@ -1,0 +1,20 @@
+command /stats:
+    trigger:
+        set {_inv} to true
+        set {_inv} to chest inventory with 1 row named "&7&lsᴛᴀᴛs"
+        set slot 3 of {_inv} to redstone named "  <##FF0000>&l  &lᴅᴇᴀᴛʜs <##FF0000>&l  " with lore "        <##4E4E4E>[<##FF0000>%{deaths::%player%}%<##4E4E4E>]"
+        set slot 5 of {_inv} to clock named "  <##00CBFF>&l  &lᴋɪʟʟs <##00CBFF>&l  " with lore "       <##4E4E4E>[<##00CBFF>%{kills::%player%}%<##4E4E4E>]"
+        open {_inv} to player
+
+on inventory click:
+    if name of event-inventory is "&7&lsᴛᴀᴛs":
+        cancel event
+        if clicked slot is 1:
+            close player's inventory
+        if clicked slot is 3:
+            close player's inventory
+
+on death of player:
+    add 1 to {deaths::%victim%}
+    if attacker is a player:
+        add 1 to {kills::%attacker%}

@@ -1,0 +1,149 @@
+options:
+    prefix: &8[&2&lPropMC&8] &7▸&f
+
+on load:
+
+    #Make sure these are in the right order, or it will give the wrong items
+    #Loading information
+    set {-compressor::ores::*} to ("emerald", "diamond", "gold ingot", "iron ingot", "coal", "lapis lazuli")
+    set {-compressor::eventblocks::*} to ("emerald ore", "diamond ore", "gold ore", "iron ore", "coal ore", "lapis ore")
+    set {-compressor::comp-amount::*} to (18, 18, 18, 18, 20, 64)
+    #Matching the information
+    loop {-compressor::eventblocks::*}:
+        set {_eb} to loop-value
+        replace " " in {_eb} with ""
+        set {-compressor::%{_eb}%::drop} to {-compressor::ores::%loop-iteration%}
+        set {-compressor::%{_eb}%::comp-amount} to {-compressor::comp-amount::%loop-iteration%}
+
+on mine:
+
+    #Setting some vars for readability
+    set {_eb} to event-block
+    set {_toggled} to ({-playerdata::%UUID of player%::autocompressor} ? false)
+
+    #Check if the compressor is toggled for the player
+    if {_toggled} = false:
+        stop
+
+    #Check if the event-block is eligable for coin compression
+    set {_eb} to "%type of {_eb}%"
+    if {-compressor::eventblocks::*} does not contain ({_eb}):
+        stop
+
+    #Fetching information
+    replace " " in {_eb} with ""
+
+    set {_comp-amount} to {-compressor::%{_eb}%::comp-amount}
+    set {_drop} to ({-compressor::%{_eb}%::drop} parsed as item)
+
+    #Compression math
+    set {_amount} to (amount of {_drop} in player's inventory)
+
+    if {_amount} >= {_comp-amount}:
+
+        set {_coin-amount} to floor({_amount} / {_comp-amount})
+
+        #Compressing
+        remove ({_coin-amount} * {_comp-amount}) of {_drop} from player's inventory
+        give {_coin-amount} of {compressor::coin-item} to player 
+
+    #Compressing of the coins
+    set {_cAmount} to (amount of {compressor::coin-item} in player's inventory)
+
+    if {_cAmount} >= 64:
+
+        if {compressor::compressed-coin-item} is not set:
+            stop
+
+        set {_cCoinAmount} to floor({_cAmount} / 64)
+
+        remove ({_cCoinAmount} * 64) of {compressor::coin-item} from player's inventory
+        give {_cCoinAmount} of {compressor::compressed-coin-item} to player
+
+#
+# COMMANDS
+#
+
+#The command that toggles the compressor for the player
+command /autocompress:
+    trigger:
+
+        #Checking if the player has the permission to use this
+        if player does not have permission "propmc.autocompressor":
+            send "{@prefix} &cYou do not have the permission to use this!" to player
+            stop
+
+        #Checking if the coin item is set
+        if {compressor::coin-item} is not set:
+            send "{@prefix} An error occured, please contact an admin! &7(Coin item has not been set yet)" to player
+            stop
+        
+        #Enabling the compressor
+        if {-playerdata::%UUID of player%::autocompressor} is not set:
+            set {-playerdata::%UUID of player%::autocompressor} to true
+            send "{@prefix} You have toggled the autocompressor!%nl%&7Your ores will automatically compress into coins." to player
+            stop
+
+        if {-playerdata::%UUID of player%::autocompressor} = false:
+            set {-playerdata::%UUID of player%::autocompressor} to true
+            send "{@prefix} You have toggled the autocompressor!%nl%&7Your ores will automatically compress into coins." to player
+            stop  
+
+        #Else it is disabling it
+        delete {-playerdata::%UUID of player%::autocompressor}
+        send "{@prefix} You have disabled the autocompressor!" to player     
+
+#The command to set the coin items (For operators only)
+command /set-coin-item:
+    permission: op
+    trigger:
+        
+        #Checking if you are holding an item
+        if player's held item = air:
+            send "{@prefix} You are not holding an item!" to player
+            stop
+
+        #Setting a var to the coin item
+        set {compressor::coin-item} to player's held item
+        send "{@prefix} You have set the coin item!" to player
+
+command /set-compressed-coin-item:
+    permission: op
+    trigger:
+        
+        #Checking if you are holding an item
+        if player's held item = air:
+            send "{@prefix} You are not holding an item!" to player
+            stop
+
+        #Setting a var to the coin item
+        set {compressor::compressed-coin-item} to player's held item
+        send "{@prefix} You have set the coin item!" to player
+
+#
+# Voucher functionality
+#
+
+#Voucher creation
+function createCompVoucher() :: item:
+    set {_i} to book named "<##03FF00>&lAUTO COMPRESSOR"
+    add ("", "&7| ᴛʜɪs ɢɪᴠᴇs ʏᴏᴜ ᴛʜᴇ ᴄᴏɪɴs ɪɴsᴛᴀɴᴛʟʏ") to lore of {_i}
+    set boolean tag "Compressor-Voucher" of custom nbt of {_i} to true
+    enchant {_i} with mending
+    add hide enchants to item flags of {_i}
+    return {_i}
+
+#Voucher redeeming
+on right click using book:
+
+    if (custom nbt of player's held item) does not have tag "Compressor-Voucher":
+        stop
+    
+    if player has permission "propmc.autocompressor":
+        send "{@prefix} &cYou already have this permission" to player
+        stop
+    
+    remove 1 of player's held item from player's inventory
+    execute console command "lp user %player% permission set propmc.autocompressor true"
+    send "{@prefix} You have redeemed the auto compressor voucher!" to player
+    play sound "minecraft:entity.item.pickup" to player

@@ -1,0 +1,18 @@
+# skript made by coco melon
+options:
+
+	cooldown: 2 # How many seconds the chat cooldown is
+
+	cooldown_message: "&cPlease wait %{_t}% before your next message!" # Make sure to keep %{_t}% in the message!
+
+	bypass_permission: chat.bypass # The permission to bypass chat cooldown
+
+on chat:
+	if player doesn't have permission "{@bypass_permission}":
+		if difference between {chat::%player's uuid%} and now is less than {@cooldown} seconds:
+			cancel event
+			set {_t} to difference between {chat::%player's uuid%} and now
+			set {_t} to difference between {_t} and {@cooldown} seconds
+			send {@cooldown_message} to player
+		else:
+			set {chat::%player's uuid%} to now

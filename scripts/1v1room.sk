@@ -1,0 +1,22 @@
+variables:
+    {1v1::waiting} = true
+    {1v1::first} = none
+
+on right click:
+    if clicked block is red stained glass pane:
+        if {1v1::waiting} is true:
+            set {1v1::first} to player
+            set {1v1::waiting} to false
+            send "&aYou are the first to join the 1v1! Waiting for second player..." to player
+        else:
+            if {1v1::first} is not player:
+                # Start the match with the two players
+                execute console command "warp player1 %{1v1::first}%"
+                execute console command "warp player2 %player%"
+                send "&a1v1 match started!" to player
+                send "&a1v1 match started!" to {1v1::first}
+                delete {1v1::first}
+                set {1v1::waiting} to true
+            else:
+                # Player clicked again but is already first waiting player
+                send "&cYou are already in the queue, waiting for the second player." to player

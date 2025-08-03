@@ -1,0 +1,93 @@
+options:
+	color1: &7
+	color2: <##00E910>
+	color3: <##F00000> 
+	color4: <##00E910>
+
+
+command tpa <player>:
+	cooldown: 7 seconds
+	cooldown message: {@color3}Teleporting is on cooldown.
+	trigger:
+		play sound "entity.player.levelup" to player
+		play sound "entity.player.levelup" to arg-1
+		send actionbar "{@color1}Teleport request recieved from {@color2}%player%" to arg-1
+		send actionbar "{@color1}Teleport request sent to {@color2}%arg-1%." to player
+		set {request::player::%arg-1's uuid%} to player
+		wait 30 seconds
+		if {request::player::%arg-1's uuid%} is set:
+			delete {request::player::%arg-1's uuid%}
+
+
+command tpaccept:
+	trigger:
+		if {request::player::%player's uuid%} is set:
+			set {_p} to {request::player::%player's uuid%}
+			play sound "entity.player.levelup" to {_p}
+			play sound "entity.player.levelup" to player
+			send actionbar "{@color1}Teleport accepted." to player
+			set {_loc} to location of block at {_p}
+			play sound "entity.enderman.teleport" to {_p}
+			loop 5 times:
+				play sound "entity.enderman.teleport" to {_p}
+				send actionbar "{@color1}Teleporting in {@color2}%6-loop-value% {@color1}seconds. Do not move" to {_p}
+				if {_loc} is not location of block at {_p}:
+					send actionbar "{@color3}Teleported cancelled because you moved!" to {_p}
+					stop
+				wait 1 second
+			teleport {_p} to player
+			play sound "entity.player.levelup" to {_p}
+			play sound "entity.player.levelup" to player
+			delete {request::player::%player's uuid%}
+		if {requesthere::player::%player's uuid%} is set:
+			set {_p} to {requesthere::player::%player's uuid%}
+			play sound "entity.player.levelup" to {_p}
+			play sound "entity.player.levelup" to player
+			send actionbar "{@color1}Teleport accepted." to player
+			set {_loc} to location of block at {_p}
+			play sound "entity.enderman.teleport" to player
+			loop 5 times:
+				play sound "entity.enderman.teleport" to player
+				send actionbar "{@color1}Teleporting in {@color2}%6-loop-value% {@color1}seconds. Do not move" to player
+				if {_loc} is not location of block at {_p}:
+					send actionbar "{@color3}Teleported cancelled because you moved!" to player
+					stop
+				wait 1 second
+			teleport player to {_p}
+			play sound "entity.player.levelup" to {_p}
+			play sound "entity.player.levelup" to player
+			delete {requesthere::player::%player's uuid%}
+			
+
+function waitTeleport1(p: player, loc: location):
+	add {_p} to {pTP::*}
+	set {_block} to location of block at {_p}
+	loop 5 times:
+		play sound "entity.enderman.teleport" to {_p}
+		send "{@color3}Teleporting in {@color2}%6-loop-value% {@color1}seconds. Do not move" to {_p}
+		if {_block} is not location of block at {_p}:
+			send "{@color3}Teleported cancelled because you moved!" to {_p}
+			stop
+		wait 1 second
+	teleport {_p} to {_loc}
+	send "{@color3}Successfully teleported." to {_p}
+	
+
+command tpahere <player>:
+	cooldown: 7 seconds
+	cooldown message: {@color3}Teleporting is on cooldown.
+	trigger:
+		send actionbar "{@color1}{@color2}%player% {@color1}sent you a tpahere request, accept it to teleport." to arg-1
+		play sound "entity.player.levelup" to {_p}
+		play sound "entity.player.levelup" to arg-1
+		send actionbar "{@color1}You requested the user {@color2}%arg-1% {@color1}to teleport to you." to player
+		set {requesthere::player::%arg-1's uuid%} to player
+		wait 30 seconds
+		if {requesthere::player::%arg-1's uuid%} is set:
+			delete {requesthere::player::%arg-1's uuid%}
+
+command tpacancel:
+	trigger:
+		send actionbar "{@color3}Cancelled all pending requests." to player
+		delete {request::player::%player's uuid%}
+		delete {requesthere::player::%player's uuid%}

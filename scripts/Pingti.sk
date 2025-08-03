@@ -1,0 +1,6 @@
+command /ping:
+    trigger:
+        set {_ping} to ping of player
+        send action bar "&fʏᴏᴜʀ ᴘɪɴɢ ɪꜱ &a%{_ping}%ms"
+        if {_ping} > 40:
+            send action bar "&fʏᴏᴜʀ ᴘɪɴɢ ɪꜱ &4%{_ping}%ms"

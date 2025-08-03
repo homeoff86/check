@@ -1,0 +1,34 @@
+command /prop:
+    permission: rank.prop
+    cooldown: 24 hours
+    cooldown message: &cYou have to wait 24 hours To get this reward 
+    trigger:
+        make console execute command  "crate key give %player% insane 1 "
+        make console execute command  "crate key give %player% immortal 1 "
+        make console execute command  "crate key give %player% mvp 1 "
+        make console execute command  "crate key give %player% vip 1 "
+
+command /Immortal:
+    permission: rank.immortal
+    cooldown: 24 hours
+    cooldown message: &cYou have to wait 24 hours To get this reward 
+    trigger:
+        make console execute command  "crate key give %player% immortal 1 "
+        make console execute command  "crate key give %player% mvp 1 "
+        make console execute command  "crate key give %player% vip 1 "
+
+command /mvp: 
+    permission: rank.mvp
+    cooldown: 24 hours
+    cooldown message: &cYou have to wait 24 hours To get this reward 
+    trigger:
+        make console execute command  "crate key give %player% mvp 1 "
+        make console execute command  "crate key give %player% vip 1 "
+
+command /vip:
+    permission: rank.vip
+    cooldown: 24 hours
+    cooldown message: &cYou have to wait 24 hours To get this reward 
+    trigger:
+        make console execute command  "crate key give %player% vip 1 "
+

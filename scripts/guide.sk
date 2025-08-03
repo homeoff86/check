@@ -1,0 +1,51 @@
+command /guide:
+    trigger:
+        set {_inv} to chest inventory with 3 rows named "&9&lServer Guide"
+        set slot 10 of {_inv} to book named "&a&lRules ⏺" with lore "&7/rules to checkout our server rules."
+        set slot 12 of {_inv} to compass named "&e&lCommands ⏺" with lore "&7/cmds to check the commands."
+        set slot 14 of {_inv} to paper named "&b&lDiscord ⏺" with lore "&7/discord to get the link."
+        set slot 16 of {_inv} to emerald named "&d&lTips ⏺" with lore "&7/tips on how to play ."
+        set slot 22 of {_inv} to barrier named "&c&lClose" with lore "&7Click to close this menu."
+        open {_inv} to player
+
+on inventory click:
+    if name of event-inventory is "&9&lServer Guide":
+        cancel event
+        if clicked item is not set:
+            stop
+        if type of clicked item is air:
+            stop
+        set {_name} to name of clicked item
+        if {_name} is "&a&lRules ⏺":
+            close player's inventory
+            execute player command "/rules"
+        else if {_name} is "&e&lCommands ⏺":
+            close player's inventory
+            execute player command "/cmds"
+        else if {_name} is "&b&lDiscord ⏺":
+            close player's inventory
+            execute player command "/discord"
+        else if {_name} is "&d&lTips ⏺":
+            close player's inventory
+            execute player command "/tips"
+        else if {_name} is "&c&lClose":
+            close player's inventory
+
+command /cmds:
+    trigger:
+        send "&eAvailable Commands:"
+        send "&f- /help &7Show help information"
+        send "&f- /guide &7Open the server guide menu"
+        send "&f- /rules &7View the server rules"
+        send "&f- /discord &7Get the Discord invite link"
+
+
+command /tips:
+    trigger:
+        send "&a&lMine & Sell Server Tips & Tricks:"
+        send "&7• Mine diamonds and other ores to sell for profit."
+        send "&7• Use the /sell command or visit shopkeepers to cash in."
+        send "&7• Upgrade your tools and pickaxes for faster mining."
+        send "&7• Invest your money wisely to buy better gear and gens."
+        send "&7• Don’t forget to check the shop for new items and upgrades."
+        send "&7• Team up with friends to mine faster and earn more."

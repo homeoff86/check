@@ -1,0 +1,66 @@
+options:
+    color1: <##4EFF3B>
+    color2: <##FF0000>
+
+command /spawn:
+    usage: {@color2}/spawn
+    trigger:
+        if world of player is "world":
+            set {_dest} to {spawn}
+        else if world of player is "lifesteal":
+            set {_dest} to {lifestealspawn}
+        else:
+            send "{@color2}You can only use this command in the 'world' or 'lifesteal' worlds."
+            stop
+
+        set {_loc} to location of player
+        play sound "entity.experience_orb.pickup" to player
+        loop 5 times:
+            set {_countdown} to 6 - loop-number
+            play sound "entity.experience_orb.pickup" to player
+            ActionBar(player, "{@color1}&l»» <##FFFFFF>Teleporting in <##4EFF3B>%{_countdown}% <##FFFFFF>seconds.")
+            if location of player is not {_loc}:
+                play sound "item.shield.break" to player
+                ActionBar(player, "{@color2}Teleport cancelled because you moved!")
+                stop
+            wait 1 second
+        teleport player to {_dest}
+        play sound "entity.player.levelup" to player
+        ActionBar(player, "{@color1}You were teleported to spawn.")
+        if player has permission "op":
+            play sound "entity.player.levelup" to player
+            play sound "entity.enderman.teleport" to player
+            play sound "entity.player.levelup" to player
+            set food level of player to 20
+            teleport player to {_dest}
+
+command /setspawn:
+    usage: {@color2}/setspawn
+    permission: spawn.set
+    permission message: {@color2}You do not have permission for that command
+    trigger:
+        if world of player is "world":
+            set {spawn} to location of player
+            play sound "entity.player.levelup" to player
+            ActionBar(player, "{@color1}Set spawn location for world.")
+        else if world of player is "lifesteal":
+            set {lifestealspawn} to location of player
+            play sound "entity.player.levelup" to player
+            ActionBar(player, "{@color1}Set spawn location for lifesteal world.")
+        else:
+            send "{@color2}You can only set spawn in the 'world' or 'lifesteal' worlds."
+            stop
+
+on respawn:
+    if bed of player is set:
+        set respawn location to bed of player
+        stop
+    if name of event-world is "world":
+        set respawn location to {spawn}
+        stop
+    if name of event-world is "lifesteal":
+        set respawn location to {lifestealspawn}
+
+
+function ActionBar(p: player, text: string):
+    send action bar {_text} to {_p}

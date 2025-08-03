@@ -1,0 +1,81 @@
+on load:
+   set {announce.count} to 1
+
+command /announcement [<text>]:
+    aliases: announce
+    permission: op
+    permission message: &4You do not have permission to do this.
+    trigger:
+        if arg-1 is set:
+            send title "<#0098FF>&lANNOUNCEMENT" with subtitle arg-1 to all players
+            broadcast "<#0098FF>&lANNOUNCEMENT"
+            broadcast ""
+            broadcast "- %arg-1%"
+            broadcast ""
+            play sound "BLOCK_NOTE_BLOCK_PLING" with volume 1 and pitch 2 for all players
+        else:
+            send "Enter a message." to player
+            stop
+
+local function autoannounce(i: integer):
+    if {_i} is 1:
+        broadcast "<##45C3FF>&l⭐ DISCORD SERVER"
+        broadcast "&r"
+        broadcast "&fStay up to date with all <##45C3FF>announcements&f,"
+        broadcast "<##45C3FF>giveaways&f, <##45C3FF>events &fand much more! join"
+        broadcast "&fthe <##45C3FF>PropMC &fCommunity Discord today"
+        broadcast "&r"
+        broadcast "<##45C3FF>▶ <##45C3FF><link:https://discord.gg/8gD9UY8Qv3><##45C3FF>&lCLICK HERE.<##45C3FF> ◀"
+    else if {_i} is 2:
+        broadcast "<##ff6e6e>&m                         "
+        broadcast "<##FF3333>&lCHECK OUT THE RULES"
+        broadcast ""
+        broadcast "- &fClick here to see the rules! <##FF3333><tooltip:&6ᴄʟɪᴄᴋ ᴛᴏ ʀᴇᴀᴅ ʀᴜʟᴇꜱ><run command:/rules>[RULES]"
+        broadcast ""
+        broadcast "<##ff6e6e>&m                         "
+    else if {_i} is 3:
+        broadcast "<##6eff6e>&m                         "
+        broadcast ""
+        broadcast "<##33FF39>&lVISIT OUR STORE"
+        broadcast ""
+        broadcast "- &fClick here to see the store! <##33FF39><tooltip:&6ᴄʟɪᴄᴋ ᴛᴏ ᴠɪꜱɪᴛ ꜱʜᴏᴘ><run command:/buy>[STORE]"
+        broadcast ""
+        broadcast "<##6eff6e>&m                         "
+    play sound "BLOCK_NOTE_BLOCK_PLING" with volume 1 and pitch 2 for all players
+
+every 5 minutes:
+    autoannounce({announce.count})
+    if {announce.count} = 3:
+        set {announce.count} to 1
+    else:
+        add 1 to {announce.count}
+        
+command /broadcast [<text>]:
+    permission: op
+    permission message: &4You do not have permission to do this.
+    trigger:
+        if arg-1 is set:
+            send title "<#0098FF>&lANNOUNCEMENT" with subtitle arg-1 to all players
+            broadcast "<#0098FF>&lANNOUNCEMENT"
+            broadcast ""
+            broadcast "- %arg-1%"
+            broadcast ""
+            play sound "BLOCK_NOTE_BLOCK_PLING" with volume 1 and pitch 2 for all players
+        else:
+            send "Enter a message." to player
+            stop
+            
+command /bc [<text>]:
+    permission: op
+    permission message: &4You do not have permission to do this.
+    trigger:
+        if arg-1 is set:
+            send title "<#0098FF>&lANNOUNCEMENT" with subtitle arg-1 to all players
+            broadcast "<#0098FF>&lANNOUNCEMENT"
+            broadcast ""
+            broadcast "- %arg-1%"
+            broadcast ""
+            play sound "BLOCK_NOTE_BLOCK_PLING" with volume 1 and pitch 2 for all players
+        else:
+            send "Enter a message." to player
+            stop

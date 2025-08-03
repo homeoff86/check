@@ -1,0 +1,1163 @@
+
+options:
+	prefix: &8[&a&lPROPMC&8] &7- 
+
+command /shop:
+	trigger:
+		set {_shop} to a new chest inventory with 4 row with name "&8Server Shop"
+		set slot 11 of {_shop} to brewing stand named "<##db0055>Brewing Shop" with lore "&8Shop Category" and " " and "&fGrab the best brewing" and "&fmaterials from here!" and " " and "&eClick to browse"
+		set slot 12 of {_shop} to totem of undying named "&eGear Shop" with lore "&8Shop Category" and " " and "&fA shop that contains" and "&fequipment to fight!" and " " and "&eClick to browse"
+		set slot 14 of {_shop} to diamond named "<##007ac7>Ores Shop" with lore "&8Shop Category" and " " and "&fA shop that contains" and "&fores of all types!" and " " and "&eClick to browse"
+		set slot 15 of {_shop} to golden apple named "<##dd8500>Food Shop" with lore "&8Shop Category" and " " and "&fA shop that contains" and "&ffood!" and " " and "&eClick to browse"
+		set slot 21 of {_shop} to sugar cane named "&aFarming Shop" with lore "&8Shop Category" and " " and "&fA shop to sell and buy" and "&ffarming loot!" and " " and "&eClick to browse"
+		set slot 22 of {_shop} to Trial spawner named "<##9c00c7>Spawner Shop" with all flags hidden with lore "&8Shop Category" and " " and "&fBuy spawners and" and "&fsell their loot in" and "&fthe other shops!" and " " and "&eClick to browse"
+		set slot 23 of {_shop} to bone named "<##db0055>Mob Loot Shop" with lore "&8Shop Category" and " " and "&fLoot from killing" and "&fmobs can be sold here!" and " " and "&eClick to browse"
+		open {_shop} to player
+
+
+
+on inventory click:
+	if name of event-inventory is "&8Server Shop":
+		cancel event
+		if index of event-slot = 11:
+			close inventory of player
+			make player execute command "/brewingshop"
+		if index of event-slot = 12:
+			close inventory of player
+			make player execute command "/gearshop"
+		if index of event-slot = 14:
+			close inventory of player
+			make player execute command "/oresshop"
+		if index of event-slot = 15:
+			close inventory of player
+			make player execute command "/foodshop"
+		if index of event-slot = 21:
+			close inventory of player
+			make player execute command "/farmingshop"
+		if index of event-slot = 22:
+			close inventory of player
+			make player execute command "/spawnershop"
+		if index of event-slot = 23:
+			close inventory of player
+			make player execute command "/moblootshop"
+
+
+
+#-------------------------------------------Ores Shop-------------------------------------------------
+
+command /oresshop:
+	trigger:
+		set {_ores} to a new chest inventory with 4 row with name "&8Ores Shop | Page 1"
+		set slot (numbers from 0 to 9) of {_ores} to black stained glass pane named " "  
+		set slot (numbers from 17 to 18) of {_ores} to black stained glass pane named " "  
+		set slot (numbers from 26 to 35) of {_ores} to black stained glass pane named " "
+		set slot 31 of {_ores} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 32 of {_ores} to paper named "&e&lNext Page" 
+		set slot 10 of {_ores} to coal with lore " " and "&c» &7Buy price: &c$50" and "&a» &7Sell price: &a$13"
+		set slot 11 of {_ores} to copper ingot with lore " " and "&c» &7Buy price: &c$70" and "&a» &7Sell price: &a$3"
+		set slot 12 of {_ores} to iron ingot with lore " " and "&c» &7Buy price: &c$102" and "&a» &7Sell price: &a$37"
+		set slot 13 of {_ores} to gold ingot with lore " " and "&c» &7Buy price: &c$140" and "&a» &7Sell price: &a$37"
+		set slot 14 of {_ores} to emerald with lore " " and "&c» &7Buy price: &c$100" and "&a» &7Sell price: &a$2"
+		set slot 15 of {_ores} to lapis with lore " " and "&c» &7Buy price: &c$50" and "&a» &7Sell price: &a$13"
+		set slot 16 of {_ores} to diamond with lore " " and "&c» &7Buy price: &c$450" and "&a» &7Sell price: &a$100"
+		set slot 19 of {_ores} to coal block with lore " " and "&c» &7Buy price: &c$180" and "&a» &7Sell price: &a$60"
+		set slot 20 of {_ores} to copper block with lore " " and "&c» &7Buy price: &c$110" and "&a» &7Sell price: &a$7"
+		set slot 21 of {_ores} to iron block with lore " " and "&c» &7Buy price: &c$570" and "&a» &7Sell price: &a$150"
+		set slot 22 of {_ores} to gold block with lore " " and "&c» &7Buy price: &c$700" and "&a» &7Sell price: &a$200"
+		set slot 23 of {_ores} to emerald block with lore " " and "&c» &7Buy price: &c$550" and "&a» &7Sell price: &a$20"
+		set slot 24 of {_ores} to lapis block with lore " " and "&c» &7Buy price: &c$230" and "&a» &7Sell price: &a$65"
+		set slot 25 of {_ores} to diamond block with lore " " and "&c» &7Buy price: &c$2,500" and "&a» &7Sell price: &a$850"
+		open {_ores} to player
+
+on inventory click:
+	if name of event-inventory is "&8Ores Shop | Page 1":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 32:
+			close inventory of player
+			make player execute command "/oresshop2"
+		if index of event-slot = 10:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Coal", 50)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Coal", 13)
+		if index of event-slot = 11:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Copper Ingot", 70)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Copper Ingot", 3)
+		if index of event-slot = 12:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Iron Ingot", 102)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Iron Ingot", 37)
+		if index of event-slot = 13:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Gold Ingot", 140)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Gold Ingot", 37)
+		if index of event-slot = 14:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Emerald", 100)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Emerald", 2)
+		if index of event-slot = 15:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Lapis Lazuli", 50)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Lapis Lazuli", 13)
+		if index of event-slot = 16:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Diamond", 450)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Diamond", 100)
+		if index of event-slot = 19:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Coal", 180)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Coal", 60)
+		if index of event-slot = 20:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Copper", 110)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Copper", 7)
+		if index of event-slot = 21:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Iron", 570)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Iron", 150)
+		if index of event-slot = 22:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Gold", 700)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Gold", 200)
+		if index of event-slot = 23:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Emerald", 550)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Emerald", 20)
+		if index of event-slot = 24:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Lapis Lazuli", 230)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Lapis Lazuli", 65)
+		if index of event-slot = 25:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Diamond", 2500)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Diamond", 850)
+
+
+command /oresshop2:
+	trigger:
+		set {_ores2} to a new chest inventory with 4 row with name "&8Ores Shop | Page 2"
+		set slot (numbers from 0 to 9) of {_ores2} to black stained glass pane named " "  
+		set slot (numbers from 17 to 18) of {_ores2} to black stained glass pane named " "  
+		set slot (numbers from 26 to 35) of {_ores2} to black stained glass pane named " "
+		set slot 13 and 22 of {_ores2} to black stained glass pane named " "
+		set slot 31 of {_ores2} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 30 of {_ores2} to paper named "&e&lPrevious Page" 
+		set slot 10 of {_ores2} to netherite ingot with lore " " and "&c» &7Buy price: &c$1,200" and "&a» &7Sell price: &a$300"
+		set slot 11 of {_ores2} to redstone with lore " " and "&c» &7Buy price: &c$70" and "&a» &7Sell price: &a$6"
+		set slot 12 of {_ores2} to amethyst shard with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$10"
+		set slot 14 of {_ores2} to raw gold with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$30"
+		set slot 15 of {_ores2} to raw iron with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$17"
+		set slot 16 of {_ores2} to raw copper with lore " " and "&c» &7Buy price: &c$70" and "&a» &7Sell price: &a$2"
+		set slot 19 of {_ores2} to netherite block with lore " " and "&c» &7Buy price: &c$6,000" and "&a» &7Sell price: &a$2,000"
+		set slot 20 of {_ores2} to redstone block with lore " " and "&c» &7Buy price: &c$190" and "&a» &7Sell price: &a$30"
+		set slot 21 of {_ores2} to block of amethyst with lore " " and "&c» &7Buy price: &c$30" and "&a» &7Sell price: &a$4"
+		set slot 23 of {_ores2} to gold ore with lore " " and "&c» &7Buy price: &c$95" and "&a» &7Sell price: &a$30"
+		set slot 24 of {_ores2} to iron ore with lore " " and "&c» &7Buy price: &c$110" and "&a» &7Sell price: &a$17"
+		set slot 25 of {_ores2} to ancient debris with lore " " and "&c» &7Buy price: &c$500" and "&a» &7Sell price: &a$50"
+		open {_ores2} to player
+
+on inventory click:
+	if name of event-inventory is "&8Ores Shop | Page 2":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 30:
+			close inventory of player
+			make player execute command "/oresshop"
+		if index of event-slot = 10:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Netherite Ingot", 1200)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Netherite Ingot", 300)
+		if index of event-slot = 11:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Redstone Dust", 70)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Redstone Dust", 6)
+		if index of event-slot = 12:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Amethyst Shard", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Amethyst Shard", 10)
+		if index of event-slot = 14:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Raw Gold", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Raw Gold", 30)
+		if index of event-slot = 15:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Raw Iron", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Raw Iron", 17)
+		if index of event-slot = 16:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Raw Copper", 70)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Raw Copper", 2)
+		if index of event-slot = 19:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Netherite", 6000)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Netherite", 2000)
+		if index of event-slot = 20:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Redstone", 190)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Redstone", 30)
+		if index of event-slot = 21:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Block of Amethyst", 30)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Block of Amethyst", 4)
+		if index of event-slot = 23:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Gold Ore", 95)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Gold Ore", 30)
+		if index of event-slot = 24:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Iron Ore", 110)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Iron Ore", 17)
+		if index of event-slot = 25:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Ancient Debris", 500)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Ancient Debris", 50)
+
+
+#-------------------------------------------Food Shop-------------------------------------------------
+
+command /foodshop:
+	trigger:
+		set {_food} to a new chest inventory with 4 row with name "&8Food Shop | Page 1"
+		set slot (numbers from 0 to 35) of {_food} to black stained glass pane named " "  
+		set slot 31 of {_food} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 11 of {_food} to cooked pork with lore " " and "&c» &7Buy price: &c$25"
+		set slot 12 of {_food} to cooked mutton with lore " " and "&c» &7Buy price: &c$22.5"
+		set slot 13 of {_food} to cooked chicken with lore " " and "&c» &7Buy price: &c$20"
+		set slot 14 of {_food} to golden carrot with lore " " and "&c» &7Buy price: &c$150"
+		set slot 15 of {_food} to bread with lore " " and "&c» &7Buy price: &c$17.5"
+		set slot 21 of {_food} to baked potato with lore " " and "&c» &7Buy price: &c$17.5"
+		set slot 22 of {_food} to steak with lore " " and "&c» &7Buy price: &c$25"
+		set slot 23 of {_food} to golden apple with lore " " and "&c» &7Buy price: &c$450"
+		open {_food} to player
+
+on inventory click:
+	if name of event-inventory is "&8Food Shop | Page 1":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 11:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Cooked Pork", 25)
+		if index of event-slot = 12:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Cooked Mutton", 22.5)
+		if index of event-slot = 13:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Cooked Pork", 20)
+		if index of event-slot = 14:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Golden Carrot", 150)
+		if index of event-slot = 15:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Bread", 17.5)
+		if index of event-slot = 21:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Baked Potato", 17.5)
+		if index of event-slot = 22:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Steak", 25)
+		if index of event-slot = 23:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Golden Apple", 450)
+
+
+
+
+
+#-------------------------------------------Farming Shop-------------------------------------------------
+
+command /farmingshop:
+	trigger:
+		set {_farming} to a new chest inventory with 4 row with name "&8Farming Shop | Page 1"
+		set slot (numbers from 0 to 35) of {_farming} to black stained glass pane named " "  
+		set slot 31 of {_farming} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 32 of {_farming} to paper named "&e&lNext Page" 
+		set slot 10 of {_farming} to sugar cane with lore " " and "&c» &7Buy price: &c$115" and "&a» &7Sell price: &a$16"
+		set slot 11 of {_farming} to wheat with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$10"
+		set slot 12 of {_farming} to cactus with lore " " and "&c» &7Buy price: &c$105" and "&a» &7Sell price: &a$5"
+		set slot 13 of {_farming} to melon slice with lore " " and "&c» &7Buy price: &c$80" and "&a» &7Sell price: &a$2"
+		set slot 14 of {_farming} to beetroot with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$7"
+		set slot 15 of {_farming} to glow berries with lore " " and "&c» &7Buy price: &c$95" and "&a» &7Sell price: &a$10"
+		set slot 16 of {_farming} to potato with lore " " and "&c» &7Buy price: &c$110" and "&a» &7Sell price: &a$13"
+		set slot 20 of {_farming} to carrot with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$13"
+		set slot 21 of {_farming} to pumpkin with lore " " and "&c» &7Buy price: &c$120" and "&a» &7Sell price: &a$17"
+		set slot 22 of {_farming} to kelp with lore " " and "&c» &7Buy price: &c$75" and "&a» &7Sell price: &a$1"
+		set slot 23 of {_farming} to nether wart with lore " " and "&c» &7Buy price: &c$170" and "&a» &7Sell price: &a$13"
+		set slot 24 of {_farming} to sweet berries with lore " " and "&c» &7Buy price: &c$75" and "&a» &7Sell price: &a$8"
+		open {_farming} to player
+
+on inventory click:
+	if name of event-inventory is "&8Farming Shop | Page 1":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 32:
+			close inventory of player
+			make player execute command "/farmingshop2"
+		if index of event-slot = 10:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Sugar Cane", 115)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Sugar Cane", 16)
+		if index of event-slot = 11:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Wheat", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Wheat", 10)
+		if index of event-slot = 12:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Cactus", 105)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Cactus", 5)
+		if index of event-slot = 13:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Melon Slice", 80)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Melon Slice", 2)
+		if index of event-slot = 14:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Beetroot", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Beetroot", 7)
+		if index of event-slot = 15:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Glow Berries", 95)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Glow Berries", 10)
+		if index of event-slot = 16:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Potato", 110)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Potato", 13)
+		if index of event-slot = 20:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Carrot", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Carrot", 13)
+		if index of event-slot = 21:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Pumpkin", 120)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Pumpkin", 17)
+		if index of event-slot = 22:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Kelp", 75)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Kelp", 1)
+		if index of event-slot = 23:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Nether Wart", 170)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Nether Wart", 13)
+		if index of event-slot = 24:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Sweet Berries", 75)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Sweet Berries", 8)
+
+
+
+
+
+command /farmingshop2:
+	trigger:
+		set {_farming2} to a new chest inventory with 4 row with name "&8Farming Shop | Page 2"
+		set slot (numbers from 0 to 35) of {_farming2} to black stained glass pane named " "  
+
+		set slot 31 of {_farming2} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 30 of {_farming2} to paper named "&e&lPrevious Page" 
+		set slot 10 of {_farming2} to beetroot seed with lore " " and "&c» &7Buy price: &c$60" and "&a» &7Sell price: &a$1.5"
+		set slot 11 of {_farming2} to cocoa beans with lore " " and "&c» &7Buy price: &c$130" and "&a» &7Sell price: &a$6"
+		set slot 12 of {_farming2} to melon seed with lore " " and "&c» &7Buy price: &c$80" and "&a» &7Sell price: &a$3"
+		set slot 13 of {_farming2} to pumpkin seed with lore " " and "&c» &7Buy price: &c$80" and "&a» &7Sell price: &a$3"
+		set slot 14 of {_farming2} to wheat seed with lore " " and "&c» &7Buy price: &c$70" and "&a» &7Sell price: &a$1"
+		set slot 15 of {_farming2} to bamboo with lore " " and "&c» &7Buy price: &c$45" and "&a» &7Sell price: &a$1"
+		set slot 16 of {_farming2} to melon with lore " " and "&c» &7Buy price: &c$48" and "&a» &7Sell price: &a$2"
+		set slot 20 of {_farming2} to cooked salmon with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$18"
+		set slot 21 of {_farming2} to raw salmon with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$18"
+		set slot 22 of {_farming2} to cooked cod with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$18"
+		set slot 23 of {_farming2} to raw cod with lore " " and "&c» &7Buy price: &c$90" and "&a» &7Sell price: &a$18"
+		set slot 24 of {_farming2} to pufferfish with lore " " and "&c» &7Buy price: &c$120" and "&a» &7Sell price: &a$17"
+		open {_farming2} to player
+
+on inventory click:
+	if name of event-inventory is "&8Farming Shop | Page 2":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 30:
+			close inventory of player
+			make player execute command "/farmingshop"
+		if index of event-slot = 10:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Beetroot Seeds", 60)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Beetroot Seeds", 1.5)
+		if index of event-slot = 11:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Cocoa Beans", 130)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Cocoa Beans", 6)
+		if index of event-slot = 12:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Melon Seeds", 80)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Melon Seeds", 3)
+		if index of event-slot = 13:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Pumpkin Seeds", 80)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Pumpkin Seeds", 3)
+		if index of event-slot = 14:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Wheat Seeds", 70)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Wheat Seeds", 1)
+		if index of event-slot = 15:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Bamboo", 45)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Bamboo", 1)
+		if index of event-slot = 16:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Melon", 48)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Melon", 2)
+		if index of event-slot = 20:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Cooked Salmon", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Cooked Salmon", 18)
+		if index of event-slot = 21:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Raw Salmon", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Raw Salmon", 18)
+		if index of event-slot = 22:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Cooked Cod", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Cooked Cod", 18)
+		if index of event-slot = 23:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Raw Cod", 90)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Raw Cod", 18)
+		if index of event-slot = 24:
+			if "%click type%" contains "LEFT":
+				close inventory of player
+				set {n.%player%} to 1
+				buy(player, "Pupperfish", 120)
+			if "%click type%" contains "Right":
+				close inventory of player
+				set {n.%player%} to 1
+				sell(player, "Pupperfish", 17)
+
+#-------------------------------------------Gear Shop-------------------------------------------------
+
+command /gearshop:
+	trigger:
+		set {_gear} to a new chest inventory with 4 row with name "&8Gear Shop | Page 1"
+		set slot (numbers from 0 to 35) of {_gear} to black stained glass pane named " "  
+		set slot 31 of {_gear} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 10 of {_gear} to totem of undying with lore " " and "&c» &7Buy price: &c$10,000"
+		set slot 11 of {_gear} to obsidian with lore " " and "&c» &7Buy price: &c$75"
+		set slot 12 of {_gear} to respawn anchor with lore " " and "&c» &7Buy price: &c$125"
+		set slot 13 of {_gear} to bottle o' enchanting with lore " " and "&c» &7Buy price: &c$85"
+		set slot 14 of {_gear} to enchanted golden apple with lore " " and "&c» &7Buy price: &c$100,000"
+		set slot 15 of {_gear} to ender pearls with lore " " and "&c» &7Buy price: &c$75"
+		set slot 16 of {_gear} to ender chest with lore " " and "&c» &7Buy price: &c$500"
+		set slot 20 of {_gear} to end crystal with lore " " and "&c» &7Buy price: &c$150"
+		set slot 21 of {_gear} to glowstone with lore " " and "&c» &7Buy price: &c$45"
+		set slot 22 of {_gear} to trident with lore " " and "&c» &7Buy price: &c$2,500"
+		set slot 23 of {_gear} to shield with lore " " and "&c» &7Buy price: &c$250"
+		set slot 24 of {_gear} to tnt with lore " " and "&c» &7Buy price: &c$150"
+		open {_gear} to player
+
+on inventory click:
+	if name of event-inventory is "&8Gear Shop | Page 1":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 10:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Totem of Undying", 10000)
+		if index of event-slot = 11:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Obsidian", 75)
+		if index of event-slot = 12:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Respawn Anchor", 125)
+		if index of event-slot = 13:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Bottle o' Enchanting", 85)
+		if index of event-slot = 14:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Enchanted Golden Apple", 100000)
+		if index of event-slot = 15:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Ender Pearls", 75)
+		if index of event-slot = 16:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Ender Chest", 500)
+		if index of event-slot = 20:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "End Crystal", 150)
+		if index of event-slot = 21:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Glowstone", 45)
+		if index of event-slot = 22:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Trident", 2500)
+		if index of event-slot = 23:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Shield", 250)
+		if index of event-slot = 24:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Tnt", 150)
+
+
+#--------------------------------------------Brewing Shop-------------------------------------------
+
+command /brewingshop:
+	trigger:
+		set {_brewing} to a new chest inventory with 4 row with name "&8Brewing Shop | Page 1"
+		set slot (numbers from 0 to 35) of {_brewing} to black stained glass pane named " "  
+		set slot 31 of {_brewing} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 10 of {_brewing} to fermented spider eye with lore " " and "&c» &7Buy price: &c$200"
+		set slot 11 of {_brewing} to sugar with lore " " and "&c» &7Buy price: &c$120"
+		set slot 12 of {_brewing} to magma cream with lore " " and "&c» &7Buy price: &c$250"
+		set slot 13 of {_brewing} to spider eye with lore " " and "&c» &7Buy price: &c$300"
+		set slot 14 of {_brewing} to rabbit's foot with lore " " and "&c» &7Buy price: &c$450"
+		set slot 15 of {_brewing} to dragon's breath with lore " " and "&c» &7Buy price: &c$950"
+		set slot 16 of {_brewing} to Glistering Melon Slice with lore " " and "&c» &7Buy price: &c$180"
+		set slot 19 of {_brewing} to blaze powder with lore " " and "&c» &7Buy price: &c$320"
+		set slot 20 of {_brewing} to ghast tear with lore " " and "&c» &7Buy price: &c$450"
+		set slot 21 of {_brewing} to glowstone dust with lore " " and "&c» &7Buy price: &c$150"
+		set slot 22 of {_brewing} to gunpowder with lore " " and "&c» &7Buy price: &c$250"
+		set slot 23 of {_brewing} to pufferfish with lore " " and "&c» &7Buy price: &c$180"
+		set slot 24 of {_brewing} to phantom membrane with lore " " and "&c» &7Buy price: &c$180"
+		set slot 25 of {_brewing} to blaze rod with lore " " and "&c» &7Buy price: &c$420"
+		open {_brewing} to player
+
+on inventory click:
+	if name of event-inventory is "&8Brewing Shop | Page 1":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 10:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Fermented Spider Eye", 200)
+		if index of event-slot = 11:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Sugar", 120)
+		if index of event-slot = 12:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Magma Cream", 250)
+		if index of event-slot = 13:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Spider Eye", 300)
+		if index of event-slot = 14:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Rabbit's Foot", 450)
+		if index of event-slot = 15:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Dragon's Breath", 950)
+		if index of event-slot = 16:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Glistering Melon Slice", 180)
+		if index of event-slot = 19:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Blaze Powder", 300)
+		if index of event-slot = 20:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Ghast Tear", 450)
+		if index of event-slot = 21:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Glowstone Dust", 150)
+		if index of event-slot = 22:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Gunpowder", 250)
+		if index of event-slot = 23:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Pufferfish", 180)
+		if index of event-slot = 24:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Phantom Membrane", 180)
+		if index of event-slot = 25:
+			close inventory of player
+			set {n.%player%} to 1
+			buy(player, "Blaze Rod", 420)
+
+
+#----------------------------------------Mob Loot Shop--------------------------------------------
+
+command /moblootshop:
+	trigger:
+		set {_mobloot} to a new chest inventory with 4 row with name "&8Mob Loot Shop | Page 1"
+		set slot (numbers from 0 to 35) of {_mobloot} to black stained glass pane named " "  
+		set slot 31 of {_mobloot} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 10 of {_mobloot} to feather with lore " " and "&a» &7Sell price: &a$6"
+		set slot 11 of {_mobloot} to leather with lore " " and "&a» &7Sell price: &a$8"
+		set slot 12 of {_mobloot} to raw chicken with lore " " and "&a» &7Sell price: &a$7"
+		set slot 13 of {_mobloot} to raw pork with lore " " and "&a» &7Sell price: &a$10"
+		set slot 14 of {_mobloot} to raw mutton with lore " " and "&a» &7Sell price: &a$10"
+		set slot 15 of {_mobloot} to raw beef with lore " " and "&a» &7Sell price: &a$10"
+		set slot 16 of {_mobloot} to rotten flesh with lore " " and "&a» &7Sell price: &a$7"
+		set slot 19 of {_mobloot} to bone with lore " " and "&a» &7Sell price: &a$15"
+		set slot 20 of {_mobloot} to blaze rod with lore " " and "&a» &7Sell price: &a$32"
+		set slot 21 of {_mobloot} to slime ball with lore " " and "&a» &7Sell price: &a$25"
+		set slot 22 of {_mobloot} to magma cream with lore " " and "&a» &7Sell price: &a$26"
+		set slot 23 of {_mobloot} to gunpowder with lore " " and "&a» &7Sell price: &a$23"
+		set slot 24 of {_mobloot} to ender pearl with lore " " and "&a» &7Sell price: &a$18"
+		set slot 25 of {_mobloot} to arrow with lore " " and "&a» &7Sell price: &a$2"
+		open {_mobloot} to player
+
+
+on inventory click:
+	if name of event-inventory is "&8Mob Loot Shop | Page 1":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 10:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Feather", 6)
+		if index of event-slot = 11:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Leather", 8)
+		if index of event-slot = 12:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Raw Chicken", 7)
+		if index of event-slot = 13:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Raw Porkchop", 10)
+		if index of event-slot = 14:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Raw Mutton", 10)
+		if index of event-slot = 15:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Raw Beef", 10)
+		if index of event-slot = 16:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Rotten Flesh", 7)
+		if index of event-slot = 19:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Bone", 15)
+		if index of event-slot = 20:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Blaze Rod", 32)
+		if index of event-slot = 21:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Slimeball", 25)
+		if index of event-slot = 22:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Magma Cream", 26)
+		if index of event-slot = 23:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Gunpowder", 23)
+		if index of event-slot = 24:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Ender Pearl", 18)
+		if index of event-slot = 25:
+			close inventory of player
+			set {n.%player%} to 1
+			sell(player, "Arrow", 2)
+
+
+#------------------------------------------Spawners Shop------------------------------------------
+
+command /spawnershop:
+	trigger:
+		set {_spawner} to a new chest inventory with 4 row with name "&8Spawner Shop | Page 1"
+		set slot (numbers from 0 to 35) of {_spawner} to black stained glass pane named " "  
+		set slot 31 of {_spawner} to barrier named "&c&lGo Back to Categories" with lore "&7Click here to return" and "&7to the main menu"
+		set slot 10 of {_spawner} to spawner named "<##ff48e1>&lPig &fSpawner" with all flags hidden with lore " " and "&c» &7Buy price: &c$15,000"
+		set slot 11 of {_spawner} to spawner named "<##ffae49>&lCow &fSpawner" with all flags hidden with lore " " and "&c» &7Buy price: &c$45,000"
+		set slot 12 of {_spawner} to spawner named "<##54C571>&lZombie &fSpawner" with all flags hidden with lore " " and "&c» &7Buy price: &c$90,000"
+		set slot 14 of {_spawner} to spawner named "<##859c85>&lSkeleton &fSpawner" with all flags hidden with lore " " and "&c» &7Buy price: &c$185,000"
+		set slot 15 of {_spawner} to spawner named "<##d6dd7e>&lBlaze &fSpawner" with all flags hidden with lore " " and "&c» &7Buy price: &c$750,000"
+		set slot 16 of {_spawner} to spawner named "<##e5b3f3>&lIron Golem &fSpawner" with all flags hidden with lore " " and "&c» &7Buy price: &c$2,500,000"
+		open {_spawner} to player
+
+on inventory click:
+	if name of event-inventory is "&8Spawner Shop | Page 1":
+		cancel event
+		if index of event-slot = 31:
+			close inventory of player
+			make player execute command "/shop"
+		if index of event-slot = 10:
+			if player's balance is higher or equal to 15000:
+				console command "sm give PIG 1 %player%"
+				send "{@prefix} &aYou bought 1 <##ff48e1>&lPig &fSpawner"
+				remove 15000 from player's balance
+			else:
+				send "{@prefix} &cYou don't have enough money to buy this item"
+		if index of event-slot = 11:
+			if player's balance is higher or equal to 45000:
+				console command "sm give COW 1 %player%"
+				send "{@prefix} &aYou bought 1 <##ffae49>&lCow &fSpawner"
+				remove 45000 from player's balance
+			else:
+				send "{@prefix} &cYou don't have enough money to buy this item"
+		if index of event-slot = 12:
+			if player's balance is higher or equal to 90000:
+				console command "sm give ZOMBIE 1 %player%"
+				send "{@prefix} &aYou bought 1 <##54C571>&lZombie &fSpawner"
+				remove 90000 from player's balance
+			else:
+				send "{@prefix} &cYou don't have enough money to buy this item"
+		if index of event-slot = 14:
+			if player's balance is higher or equal to 185000:
+				console command "sm give SKELETON 1 %player%"
+				send "{@prefix} &aYou bought 1 <##859c85>&lSkeleton &fSpawner"
+				remove 185000 from player's balance
+			else:
+				send "{@prefix} &cYou don't have enough money to buy this item"
+		if index of event-slot = 15:
+			if player's balance is higher or equal to 750000:
+				console command "sm give BLAZE 1 %player%"
+				send "{@prefix} &aYou bought 1 <##d6dd7e>&lBlaze &fSpawner"
+				remove 750000 from player's balance
+			else:
+				send "{@prefix} &cYou don't have enough money to buy this item"
+		if index of event-slot = 16:
+			if player's balance is higher or equal to 2500000:
+				console command "sm give IRON_GOLEM 1 %player%"
+				send "{@prefix} &aYou bought 1 <##e5b3f3>&lIron Golem &fSpawner"
+				remove 2500000 from player's balance
+			else:
+				send "{@prefix} &cYou don't have enough money to buy this item"
+
+
+#------------------------------------------Item Buy Gui-------------------------------------------
+
+
+
+function buy(p: player, item: string, price: int):
+		if {n.%{_p}%} is not set:
+				set {_n.%{_p}%} to 1
+		else:
+				set {_n.%{_p}%} to {n.%{_p}%}
+		set {_i.%{_p}%} to {_item} parsed as item
+		set {_buy.%{_p}%} to a new chest inventory with 6 row with name "&aBuying %{_item}%"
+		set slot (numbers from 0 to 53) of {_buy.%{_p}%} to black stained glass pane named " " 
+		set slot 22 of {_buy.%{_p}%} to {_n.%{_p}%} of {_i.%{_p}%} with lore "&7Buy Price: &c$%{_n.%{_p}%}*{_price}%"
+		if {_n.%{_p}%} is higher than 1:
+				set slot 18 of {_buy.%{_p}%} to red stained glass pane named "&c&lSet to 1"
+				set slot 20 of {_buy.%{_p}%} to red stained glass pane named "&c&lRemove 1"
+		if {_n.%{_p}%} is higher than 10:
+				set slot 19 of {_buy.%{_p}%} to 10 of red stained glass pane named "&c&lRemove 10"
+		if {_n.%{_p}%} is lower than 64:
+				set slot 24 of {_buy.%{_p}%} to green stained glass pane named "&a&lAdd 1"
+				set slot 26 of {_buy.%{_p}%} to 64 of green stained glass pane named "&a&lSet to 64"
+		if {_n.%{_p}%} is lower than 35:
+				set slot 25 of {_buy.%{_p}%} to 10 of green stained glass pane named "&a&lAdd 10"
+		set slot 39 of {_buy.%{_p}%} to green stained glass named "&a&lConfirm"
+		set slot 41 of {_buy.%{_p}%} to red stained glass named "&c&lCancel"
+		set {n.%{_p}%} to {_n.%{_p}%}
+		set {item.%{_p}%} to {_item}
+		set {price.%{_p}%} to {_price}
+		open {_buy.%{_p}%} to {_p}
+
+
+on inventory click:
+	if name of event-inventory contains "&aBuying":
+		cancel event
+		if {n.%player%} is higher than 1:
+			if index of event-slot = 20:
+				remove 1 from {n.%player%}
+				buy(player, {item.%player%}, {price.%player%})
+			if index of event-slot = 18:
+				set {n.%player%} to 1
+				buy(player, {item.%player%}, {price.%player%})
+		if {n.%player%} is higher than 10:
+			if index of event-slot = 19:
+				remove 10 from {n.%player%}
+				buy(player, {item.%player%}, {price.%player%})
+				
+		if {n.%player%} is lower than 64:
+			if index of event-slot = 24:
+				add 1 to {n.%player%}
+				buy(player, {item.%player%}, {price.%player%})
+			if index of event-slot = 26:
+				set {n.%player%} to 64
+				buy(player, {item.%player%}, {price.%player%})
+		if {n.%player%} is lower than 35:
+			if index of event-slot = 25:
+				add 10 to {n.%player%}
+				buy(player, {item.%player%}, {price.%player%})
+		
+		if index of event-slot = 39:
+			set {tot.%player%} to ({n.%player%}*{price.%player%})
+			if player's balance is higher or equal to {tot.%player%}:
+				set {item.%player%} to {item.%player%} parsed as item
+				give player {n.%player%} of {item.%player%}
+				remove {tot.%player%} from player's balance
+				close player's inventory
+				player command "/shop"
+				send "{@prefix} &aYou bought %{n.%player%}% %{item.%player%}%"
+			else:
+				close player's inventory
+				player command "/shop"
+				send "{@prefix} &cYou don't have enough money, you need &7$%{tot.%player%}% &cto buy this item(s)"
+		if index of event-slot = 41:	
+			close player's inventory
+			player command "/shop"			
+
+
+
+
+
+#------------------------------------------Item Sell Gui----------------------------------------------
+
+
+
+function sell(p: player, item: string, price: int):
+		if {n.%{_p}%} is not set:
+				set {_n.%{_p}%} to 1
+		else:
+				set {_n.%{_p}%} to {n.%{_p}%}
+		set {_i.%{_p}%} to {_item} parsed as item
+		set {_buy.%{_p}%} to a new chest inventory with 6 row with name "&cSelling %{_item}%"
+		set slot (numbers from 0 to 53) of {_buy.%{_p}%} to black stained glass pane named " " 
+		set slot 22 of {_buy.%{_p}%} to {_n.%{_p}%} of {_i.%{_p}%} with lore "&7Sell Earnings: &c$%{_n.%{_p}%}*{_price}%"
+		if {_n.%{_p}%} is higher than 1:
+				set slot 18 of {_buy.%{_p}%} to red stained glass pane named "&c&lSet to 1"
+				set slot 20 of {_buy.%{_p}%} to red stained glass pane named "&c&lRemove 1"
+		if {_n.%{_p}%} is higher than 10:
+				set slot 19 of {_buy.%{_p}%} to 10 of red stained glass pane named "&c&lRemove 10"
+		if {_n.%{_p}%} is lower than 64:
+				set slot 24 of {_buy.%{_p}%} to green stained glass pane named "&a&lAdd 1"
+				set slot 26 of {_buy.%{_p}%} to 64 of green stained glass pane named "&a&lSet to 64"
+		if {_n.%{_p}%} is lower than 35:
+				set slot 25 of {_buy.%{_p}%} to 10 of green stained glass pane named "&a&lAdd 10"
+		set slot 39 of {_buy.%{_p}%} to green stained glass named "&a&lConfirm"
+		set slot 41 of {_buy.%{_p}%} to red stained glass named "&c&lCancel"
+		set {n.%{_p}%} to {_n.%{_p}%}
+		set {item.%{_p}%} to {_item}
+		set {price.%{_p}%} to {_price}
+		open {_buy.%{_p}%} to {_p}
+
+
+on inventory click:
+	if name of event-inventory contains "&cSelling":
+		cancel event
+		if {n.%player%} is higher than 1:
+			if index of event-slot = 20:
+				remove 1 from {n.%player%}
+				sell(player, {item.%player%}, {price.%player%})
+			if index of event-slot = 18:
+				set {n.%player%} to 1
+				sell(player, {item.%player%}, {price.%player%})
+		if {n.%player%} is higher than 10:
+			if index of event-slot = 19:
+				remove 10 from {n.%player%}
+				sell(player, {item.%player%}, {price.%player%})
+				
+		if {n.%player%} is lower than 64:
+			if index of event-slot = 24:
+				add 1 to {n.%player%}
+				sell(player, {item.%player%}, {price.%player%})
+			if index of event-slot = 26:
+				set {n.%player%} to 64
+				sell(player, {item.%player%}, {price.%player%})
+		if {n.%player%} is lower than 35:
+			if index of event-slot = 25:
+				add 10 to {n.%player%}
+				sell(player, {item.%player%}, {price.%player%})
+		
+		if index of event-slot = 39:
+			set {tot.%player%} to ({n.%player%}*{price.%player%})
+			set {item.%player%} to {item.%player%} parsed as item
+			if player has {n.%player%} of {item.%player%}:
+				remove {n.%player%} of {item.%player%} from player's inventory
+				add {tot.%player%} to player's balance
+				close player's inventory
+				player command "/shop"
+				send "{@prefix} &aYou Sold %{n.%player%}% %{item.%player%}%"
+			else:
+				close player's inventory
+				player command "/shop"
+				send "{@prefix} &cYou don't have enough %{item.%player%}% to sell this amount!"
+		if index of event-slot = 41:	
+			close player's inventory
+			player command "/shop"	

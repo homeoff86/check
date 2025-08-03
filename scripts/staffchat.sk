@@ -1,0 +1,10 @@
+command /sc [<text>]:
+    permission: staffchat.use
+    permission message: &cYou don't have permission to use staff chat.
+    trigger:
+        if arg is set:
+            loop all players:
+                if loop-player has permission "staffchat.use":
+                    send "&a&lSTAFF CHAT &8» &r%player%&7: &f%arg%" to loop-player
+        else:
+            send "&cUsage: /sc <message>" to player

@@ -1,0 +1,65 @@
+# Sets up the custom item on server load
+on load:
+    set {item::dragonrespawn} to book named "&d&lDragon Voucher" with lore "&5Right click to spawn the ender dragon"
+
+# Command to give the player the voucher
+command /dragonrespawn:
+    trigger:
+        give player 1 book named "&d&lDragon Voucher"
+        send "&aYou received a &d&lDragon Voucher&a!"
+
+# ---
+# This is the main section that has been updated to fix the issue and add a boss bar.
+# ---
+
+on right click with book:
+    # Check if the player is holding the correct item
+    if name of player's tool is "&d&lDragon Voucher":
+        # Ensure the player is in The End
+        if region at player is not "end":
+            send "&cYou must be in The End region to use this!" to player
+            stop
+        
+        # Stop the event from opening the book
+        cancel event
+        
+        # Remove the voucher from the player's inventory
+        remove 1 book named "&d&lDragon Voucher" from player's inventory
+
+        # ---
+        # We are using a Skript-native spawn command
+        # which is more reliable. We then grab the newly spawned entity
+        # and force its AI to be active with a wait and teleport.
+        # ---
+        set {_dragonloc} to location(0, 126, 0, world "world_the_end")
+        spawn an ender dragon at {_dragonloc}
+        
+        # We need a short delay to ensure the dragon has spawned before we can get it.
+        wait 5 ticks
+        
+        # Get the spawned dragon
+        set {_dragon} to last spawned entity
+        
+        # Force the dragon to set the player as its target, which should make it hostile
+        set {_dragon}'s target to the player
+        
+        # A final teleport to its location can sometimes be the nudge it needs to begin flying
+        teleport {_dragon} to {_dragonloc}
+        
+        # ---
+        # We are no longer using any custom boss bar syntax to avoid errors.
+        # The game's built-in Ender Dragon boss bar should appear automatically.
+        # ---
+
+        # Potion and message effects for the player
+        apply potion of damage resistance 10 to player for 5 seconds
+        send title "&d&lDragon Has Been Summoned!" with subtitle "&5Brace yourself..." to player
+        broadcast "&d&lThe Ender Dragon has been summoned by %player%!"
+
+# ---
+# This section has been updated to fix the 'attacker' error.
+# ---
+on death of ender dragon:
+    attacker is a player
+    give 2 dragon eggs named "&5&lDragon Egg" to attacker
+    send "&dYou have slain the Ender Dragon and earned &f2 Dragon Eggs&d!" to attacker

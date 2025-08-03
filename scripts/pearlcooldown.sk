@@ -1,0 +1,8 @@
+on right click with ender pearl:
+    if {pearlcooldowntest::%player%} > now:
+        cancel event
+        set {_diff} to difference between {pearlcooldowntest::%player%} and now
+        set {_seconds} to floor({_diff} / 1 second)
+        send "&cᴘʟᴇᴀsᴇ ᴡᴀɪᴛ %{_seconds}% sᴇᴄᴏɴᴅs ʙᴇғᴏʀᴇ ʏᴏᴜ ᴛʜʀᴏᴡ ʏᴏᴜʀ ᴘᴇᴀʀʟ ᴀɢᴀɪɴ!" to player
+    else:
+        set {pearlcooldowntest::%player%} to now + 10 seconds

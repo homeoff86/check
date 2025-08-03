@@ -1,0 +1,370 @@
+# ////////////////////////////////////////////
+# //////////////// FUNCTIONS /////////////////
+# ////////////////////////////////////////////
+
+function getHead(id: string) :: item:
+    # SkBee is usually required for NBT operations like this.
+    if length of {_id} > 16: # Assumes it's a texture value (long string)
+        set {_nbt_tag} to "{""minecraft:profile"":{properties:[{name:""textures"",value:""%{_id}%""}]}}"
+        return player head with nbt {_nbt_tag}
+    # If it's a UUID or player name (shorter string)
+    return skull of ({_id} parsed as offlineplayer)
+
+function mini(text: text) :: text:
+    loop split "ᴀ,a|ʙ,b|ᴄ,c|ᴅ,d|ᴇ,e|ꜰ,f|ɢ,g|ʜ,h|ɪ,i|ǫ,q|ᴊ,j|ᴋ,k|ʟ,l|ᴍ,m|ɴ,n|ᴏ,o|ᴘ,p|Q,q|ʀ,r|ꜱ,s|ᴛ,t|ᴜ,u|ᴠ,v|ᴡ,w|x,x|ʏ,y|ᴢ,z" at "|":
+        set {_a::*} to split loop-value at ","
+        replace all {_a::2} with {_a::1} in {_text}
+    return {_text}
+
+function hideAttributes(i: item) :: item:
+    # Requires SkBee or another NBT/attribute modifier addon.
+    # This specifically aims to hide all default attribute modifiers visible on an item.
+    # It might not hide all visual elements depending on item type or client settings.
+    apply attribute modifier to {_i}:
+        id: "my_mod:scale_hidden" # Unique ID for this modifier
+        attribute: generic.scale
+        amount: 0.0
+        slot: feet
+        operation: add_number
+    add hide attributes to item flags of {_i}
+    return {_i}
+
+function registerCrate(id: string, color: string, displayItem: item, loc: location, colorRGB: color):
+    set {registerCrate::%{_id}%::name} to {_id} in strict proper case
+    set {registerCrate::%{_id}%::displayItem} to {_displayItem}
+    set {registerCrate::%{_id}%::color} to {_color}
+    set {registerCrate::%{_id}%::loc} to {_loc}
+    set {registerCrate::%{_id}%::colorRGB} to {_colorRGB}
+    add {_id} to {registerCrate::*}
+
+function registerCrateLoot(id: string, items: objects, chances: numbers):
+    # Clear old loot entries for this ID to prevent duplicates if function is called multiple times.
+    clear {crateLootList::%{_id}%::*}
+    clear {crateLootList::%{_id}%::indices} # Clear the list of indices too
+
+    loop {_items::*}:
+        set {_current_index} to loop-index
+        set {_item} to loop-value
+        set {_chance} to {_chances::%{_current_index}%}
+
+        # Store the actual item and its chance directly
+        set {crateLootList::%{_id}%::%{_current_index}%::item} to {_item}
+        set {crateLootList::%{_id}%::%{_current_index}%::chance} to {_chance}
+        add {_current_index} to {crateLootList::%{_id}%::indices} # Maintain a list of valid indices
+
+function particles(id: string, color: color):
+    # This loop currently creates 16 sets of 5 particles over 16 ticks.
+    # This can be quite performance-intensive if many crates are active.
+    # Consider adjusting the loop count or delay for larger servers.
+    loop 16 times:
+        set {_dot} to spherical vector radius ((loop-value*0.005)*-1)+1.5, yaw loop-value*24, pitch 0
+        make 5 dust using dustOption({_color}, 1) at {registerCrate::%{_id}%::loc} ~ {_dot} + vector(0, (loop-value * 0.001), 0) with extra 0
+        wait 1 tick
+
+function animateCrate(id: string):
+    # Ensure any previous display entities for this crate at this location are removed.
+    set {_baseLoc} to {registerCrate::%{_id}%::loc}
+    loop all entities in radius 2 around {_baseLoc}: # Increased radius for safer cleanup
+        if loop-entity is a item display or a text display or a interaction:
+            kill loop-entity
+    
+    wait 1 tick # Give server a moment to process entity removal
+
+    set {_displayLoc} to {_baseLoc}
+    add 1.6 to y-coordinates of {_displayLoc} # Initial vertical offset for item display
+    
+    set {_item} to {registerCrate::%{_id}%::displayItem}
+    set {_name} to {registerCrate::%{_id}%::name}
+    set {_color} to {registerCrate::%{_id}%::color}
+
+    # Spawn Text Display (requires SkBee for text displays)
+    spawn text display at {_displayLoc} ~ vector(0, 0.75, 0)
+    set {_text_display} to last spawned entity
+    set display scale of {_text_display} to vector(1.5,1.5,1.5)
+    set display text background color of {_text_display} to bukkitColor(0,0,0,0) # Transparent background
+    set display text shadowed of {_text_display} to true
+    set display billboard of {_text_display} to center
+    set display text of {_text_display} to "&8&m                                ", "%colored {_color}%%{_name}% Crate", "&8&m                                ", "&7%mini("Click to open")%", "", "<##00FF00>↓"
+
+    # Spawn Interaction Entity (requires SkBee for interaction entities)
+    spawn interaction at {_baseLoc} ~ vector(0, -1.25, 0) # Interaction hitbox at base of crate
+    set {_interaction_entity} to last spawned entity
+    set interaction height of {_interaction_entity} to 1.5
+    set interaction width of {_interaction_entity} to 1.5
+    set is responsive of {_interaction_entity} to true
+    # Use a persistent NBT tag to identify the crate type on right click
+    set string tag "custom;crateTYPE" of nbt compound of {_interaction_entity} to "%{_id}%"
+    
+    # Spawn Item Display (requires SkBee for item displays)
+    spawn item display at {_displayLoc}
+    set {_item_display} to last spawned entity
+    set display item of {_item_display} to {_item}
+    set display scale of {_item_display} to vector(3, 3, 3) # Make the item larger
+
+    # Store entity IDs for global animation loop (every 1 tick)
+    set {crateEntities::%{_id}%::crate} to {_item_display}
+    set {crateEntities::%{_id}%::text} to {_text_display}
+    set {crateEntities::%{_id}%::interaction} to {_interaction_entity}
+
+function crateGUI(p: player, id: string):
+    set {_slots::*} to (integers between 10 and 16), (integers between 19 and 25), (integers between 28 and 34)
+    set {_color} to {registerCrate::%{_id}%::color}
+
+    create a gui with virtual chest inventory with 5 rows named "%colored {_id} in strict proper case% Crate":
+        make gui (integers between 0 and 44) with gray stained glass pane named "&8"
+        make gui {_slots::*} with gray dye named "&8???"
+
+        set {_slot_count} to 0
+        # Loop through the list of loot indices to retrieve items and chances
+        loop {crateLootList::%{_id}%::indices::*}:
+            add 1 to {_slot_count}
+            set {_item} to {crateLootList::%{_id}%::%loop-value%::item}
+            set {_chance} to {crateLootList::%{_id}%::%loop-value%::chance}
+
+            add ("", " &8■ &fChance: %colored {_color}%%{_chance}%%%  ", "") to lore of {_item}
+            make gui {_slots::%{_slot_count}%} with hideAttributes({_item})
+
+        set {_openButton} to {registerCrate::%{_id}%::displayItem}
+        make gui 40 with {_openButton} named "%colored {_color}%&lOPEN ALL" with lore "&8%mini("open all")%", "", " %colored {_color}%&l|&r &fOpen: %colored {_color}%x%{playerKey::%{_id}%::%{_p}'s uuid%} ? 0% Crates", "", "%colored {_color}%&lCLICK HERE", "&7To Open!":
+            if {playerKey::%{_id}%::%{_p}'s uuid%} >= 1:
+                close {_p}'s inventory
+                openCrate({_p}, {_id}, {playerKey::%{_id}%::%{_p}'s uuid%})
+            else:
+                send "&7You do not have enough keys!" to player
+
+    open last gui to {_p}
+
+function openCrate(p: player, id: string, amount: integer):
+    remove {_amount} from {playerKey::%{_id}%::%{_p}'s uuid%}
+    set {_name} to {registerCrate::%{_id}%::name}
+    set {_color} to {registerCrate::%{_id}%::color}
+    
+    # Using a list of items to consolidate, then count them at the end
+    set {_all_wins_raw} to a new list of items
+    
+    loop {_amount} times: # For each crate opened
+        set {_winning_item} to empty item # Initialize with empty
+        
+        # Collect all possible loot items and their chances for this crate type
+        set {_loot_items} to a new list of items
+        set {_loot_chances} to a new list of numbers
+        
+        loop {crateLootList::%{_id}%::indices::*}:
+            add {crateLootList::%{_id}%::%loop-value%::item} to {_loot_items}
+            add {crateLootList::%{_id}%::%loop-value%::chance} to {_loot_chances}
+
+        if size of {_loot_items} > 0: # Only try to get loot if there is any defined
+            # Select a random item based on chances (weighted random selection)
+            set {_total_chance} to 0
+            loop {_loot_chances}:
+                add loop-value to {_total_chance}
+            
+            # Prevent division by zero if all chances are 0 (though unlikely)
+            if {_total_chance} is 0:
+                set {_total_chance} to 1 # Fallback to prevent error if all chances are 0
+
+            set {_random_number} to a random number between 0.0 and {_total_chance}
+            set {_cumulative_chance} to 0.0
+            
+            loop index of {_loot_items} times:
+                set {_current_index} to loop-index
+                set {_cumulative_chance} to {_cumulative_chance} + {_loot_chances::%{_current_index}%}
+                if {_random_number} <= {_cumulative_chance}:
+                    set {_winning_item} to {_loot_items::%{_current_index}%}
+                    exit loop # Found our winning item for this crate
+        
+        if {_winning_item} is not empty:
+            add {_winning_item} to {_all_wins_raw} # Add the winning item to the raw list
+
+    # Consolidate and display wins
+    # Using a map for consolidation: item string (NBT-aware) -> count
+    # Requires SkBee for 'serialized item' to reliably handle complex items as map keys.
+    set {_consolidated_wins} to a new map of text to integer # Maps serialized item to count
+    set {_item_cache} to a new map of text to item # Maps serialized item back to original item object
+
+    loop {_all_wins_raw}:
+        set {_serialized_item} to serialized nbt of loop-value # Get a unique string representation including NBT
+        if {_consolidated_wins} does not contain {_serialized_item}:
+            set {_consolidated_wins}.%{_serialized_item}% to 1
+            set {_item_cache}.%{_serialized_item}% to loop-value # Store the original item
+        else:
+            add 1 to {_consolidated_wins}.%{_serialized_item}%
+
+    send colored "", " %{_color}%&l%{_name} in uppercase% CRATE&r &7(%{_amount}% keys)" to {_p}
+    
+    loop keys of {_consolidated_wins}: # Loop through the serialized item strings
+        set {_serialized_item_key} to loop-value
+        set {_count} to {_consolidated_wins}.%{_serialized_item_key}%
+        set {_actual_item} to {_item_cache}.%{_serialized_item_key}% # Retrieve original item
+        
+        send colored " %{_color}%&l| &7x%{_count}% &f%name of {_actual_item}%" to {_p}
+        give {_p} {_count} of {_actual_item}
+    send "" to {_p}
+
+
+function giveKey(p: player, id: string, amount: integer):
+    if {registerCrate::*} contains {_id}: # Check if crate ID exists
+        add {_amount} to {playerKey::%{_id}%::%{_p}'s uuid%}
+        set {_color} to {registerCrate::%{_id}%::color}
+        send colored "&8[%{_color}%!&8] &7You added &r%{_color}%x%{_amount}% %{_id} in strict proper case% Keys &7to %{_color}%%{_p}%" to player
+    else:
+        send "&cError: Crate ID '%{_id}%' not found." to player
+
+# ////////////////////////////////////////////
+# //////////// MAIN SCRIPT LOGIC /////////////
+# ////////////////////////////////////////////
+
+on load:
+    clear {registerCrate::*}
+    clear {crateLootList::*}
+    clear {crateEntities::*} # Clear old entity IDs from previous runs
+
+    # CRATE DISPLAY - These are your predefined crate types and their default settings
+    # All initial crate locations are now set to the "lifesteal" world.
+    
+    set {_displayItem} to getHead("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjEzMjczNTNlMmY2MzY0YjQzN2YxZTZjNGE3ZTk3NjRlYTk1ZTI3ZGVlYzAwMzFlZWMxMTQyZGYyZjk0OWIzIn19fQ==")
+    registerCrate("common", "<##BDB76B>", {_displayItem}, location(-15.5, 11.00, 0.5, world "lifesteal"), rgb(210, 180, 140))
+
+    set {_displayItem} to getHead("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzM1Y2VmMGRkNWExZGZjYjI0MTM4ODljZmM5YjNjYzAwZmY5MmUxZWIyOTJjZTAzYThmYWMxOTUwNTU5MTA5NSJ9fX0=")
+    registerCrate("uncommon", "<##DAA520>", {_displayItem}, location(-19.5, 11.00, 2.5, world "lifesteal"), rgb(218, 165, 32))
+
+    set {_displayItem} to getHead("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjlhNTliM2QxZWQ5NDBlYTJhMTMxM2QxMTc4MjYzNGVhZTZmNzMyNThmZGI2ZmJkMDdkMTA2YjY0ZGRkMTYwMyJ9fX0=")
+    registerCrate("rare", "<##008080>", {_displayItem}, location(-23.5, 11.00, 3.5, world "lifesteal"), rgb(0, 128, 128))
+    
+    set {_displayItem} to getHead("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMmZmNDI0MmIxYTE3Y2Y5Y2U3ODFhMWUzMzQxNWJiMTkzNDFmOTk2ZWMxMzg4ZWMxMjZlZTgyNGFmOWU3MmE4ZCJ9fX0=")
+    registerCrate("epic", "<##FFC0CB>", {_displayItem}, location(-27.5, 11.00, 2.5, world "lifesteal"), rgb(255, 192, 203))
+
+    set {_displayItem} to getHead("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTFiOTZmYzdkOTE1YjU3ZjY4MzQ5MzEwNjcwNDM1M2Q4ODM3NzcyZGZmNTFiMjBiZjNiZGEwOWYyZmE4YjNiYSJ9fX0=")
+    registerCrate("legendary", "<##800000>", {_displayItem}, location(-31.5, 11.00, 0.5, world "lifesteal"), rgb(128, 0, 0))
+
+    # LOOT - Define the items and their chances for each crate type
+    set {_items::*} to black concrete powder, brown concrete powder, blue concrete powder, green concrete powder, red concrete powder
+    set {_chances::*} to 100, 50, 25, 12.5, 6.25
+    registerCrateLoot("common", {_items::*}, {_chances::*})
+
+    set {_items::*} to light blue concrete powder, pink concrete powder, yellow concrete powder, white concrete powder, lime concrete powder
+    set {_chances::*} to 100, 50, 25, 12.5, 6.25
+    registerCrateLoot("uncommon", {_items::*}, {_chances::*})
+
+    set {_items::*} to black concrete, brown concrete, blue concrete, green concrete, red concrete
+    set {_chances::*} to 100, 50, 25, 12.5, 6.25
+    registerCrateLoot("rare", {_items::*}, {_chances::*})
+
+    set {_items::*} to dirt, cobblestone, oak wood, birch wood, jungle wood
+    set {_chances::*} to 100, 50, 25, 12.5, 6.25
+    registerCrateLoot("epic", {_items::*}, {_chances::*})
+
+    set {_items::*} to dirt, cobblestone, spruce wood, acacia wood, mangrove wood
+    set {_chances::*} to 100, 50, 25, 12.5, 6.25
+    registerCrateLoot("legendary", {_items::*}, {_chances::*})
+
+    # Clear old crate display entities from the world from previous runs
+    loop all entities:
+        if loop-entity is a item display or a text display or a interaction:
+            kill loop-entity
+
+    # Animate all registered crates based on their stored locations
+    # This will create the initial display entities for each crate
+    loop {registerCrate::*}:
+        animateCrate(loop-value)
+
+on script stop:
+    # Clean up crate entities from the world when the script stops
+    loop all entities:
+        if loop-entity is a item display or a text display or a interaction:
+            kill loop-entity
+
+# Global animation loop for all active crates
+every 1 tick:
+    # Use a dynamic time offset to make crates bob out of sync with each other
+    # by incorporating their location.
+    set {_time_base} to (now parsed as number) / 100.0
+    
+    loop {registerCrate::*}:
+        set {_id} to loop-value
+        set {_base_loc} to {registerCrate::%{_id}%::loc}
+        
+        # Check if the location is valid and chunk is loaded
+        if {_base_loc} is not set or not chunk at {_base_loc} is loaded:
+            continue # Skip if location invalid or chunk unloaded
+
+        set {_crate_entity} to {crateEntities::%{_id}%::crate}
+        set {_text_entity} to {crateEntities::%{_id}%::text}
+        set {_interaction_entity} to {crateEntities::%{_id}%::interaction}
+
+        # If any of the entities are missing or dead, try to re-create them.
+        # This handles server restarts, chunk unloads/reloads, or manual deletion.
+        if {_crate_entity} is not set or not {_crate_entity} is alive or {_text_entity} is not set or not {_text_entity} is alive or {_interaction_entity} is not set or not {_interaction_entity} is alive:
+            # Re-animate (re-spawn entities) for this specific crate
+            animateCrate({_id})
+            continue # Skip this tick's animation, it will be handled next tick with new entities
+
+        # Rotation
+        set {_q} to display right rotation of {_crate_entity}
+        set {_q} to {_q} rotated by vector(0, 1.37, 0) # Adjust rotation speed as desired
+        set display right rotation of {_crate_entity} to {_q}
+
+        # Bobbing (vertical offset)
+        # Combine time and location for a unique bobbing phase per crate
+        set {_bob_time} to ({_time_base} + {_base_loc}'s x-coordinate * 0.1 + {_base_loc}'s z-coordinate * 0.1)
+        set {_y_offset} to ((sin({_bob_time}) + 1) / 9) * 0.99 
+
+        # Teleport relative to the original base location
+        teleport {_crate_entity} to {_base_loc} ~ vector(0, {_y_offset} + 1.6, 0) # +1.6 for initial height
+        teleport {_text_entity} to {_base_loc} ~ vector(0, {_y_offset} + 1.6 + 0.75, 0) # +1.6 for initial height, +0.75 for text offset
+
+
+every 16 ticks: # Particle effect interval
+    loop {registerCrate::*}:
+        # Only make particles if crate's location is in a loaded chunk
+        if chunk at {registerCrate::%loop-value%::loc} is loaded:
+            particles(loop-value, {registerCrate::%loop-value%::colorRGB})
+
+
+on right click on entity:
+    set {_entity} to event-entity
+    # Check if the clicked entity is one of our interaction entities
+    set {_type} to string tag "custom;crateTYPE" of nbt compound of {_entity}
+    if {_type} is set:
+        crateGUI(player, {_type})
+        stop
+
+# ////////////////////////////////////////////
+# //////////////// COMMANDS //////////////////
+# ////////////////////////////////////////////
+
+command /giveplayerkeys <player> <string> [<number=1>]:
+    permission: op
+    trigger:
+        giveKey(arg-1, arg-2, arg-3)
+
+on tab complete of "/giveplayerkeys":
+    set tab completions for position 2 to {registerCrate::*}
+    set tab completion for position 3 to sorted "1", "10", "100", "1000"
+
+command /registercrate <text>:
+    description: Register a predefined crate type at your current location.
+    usage: /registercrate <common|uncommon|rare|epic|legendary>
+    permission: op # Only operators can use this command
+    trigger:
+        set {_type} to arg 1 parsed as text
+        
+        # Check if the provided crate type is one of the predefined ones
+        if {registerCrate::*} contains {_type}:
+            set {_crateLoc} to player's location # Get player's current location
+            
+            # Update the stored location for this specific crate type
+            set {registerCrate::%{_type}%::loc} to {_crateLoc}
+
+            # Spawn a chest block for visual confirmation (optional, remove if not desired)
+            set block at {_crateLoc} to chest
+            
+            # Animate the crate at its new location. animateCrate handles cleanup.
+            animateCrate({_type}) 
+            send "&aSuccessfully registered &e%{_type}% &acrate at your current location (%{_crateLoc}%)." to player
+        else:
+            send "&cInvalid crate type! Use: common, uncommon, rare, epic, legendary." to player
+            send "&7These are your predefined crate types that can be placed." to player
+
+on tab complete of "/registercrate":
+    set tab completions for position 1 to {registerCrate::*}

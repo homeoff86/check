@@ -1,0 +1,14 @@
+command /restartwarning:
+    permission: admin.restart
+    trigger:
+        broadcast "&c⚠ Server will restart in 5 minutes!"
+        wait 240 seconds
+        broadcast "&c⚠ Server restarting in 60 seconds!"
+        wait 30 seconds
+        broadcast "&c⚠ Final warning! 30 seconds remaining!"
+        wait 25 seconds
+        broadcast "&4&lServer is restarting now!"
+        execute console command "save-all"
+        execute console command "kickall &cRestarting the server, back in 1-2 minutes!"
+        wait 5 seconds
+        execute console command "restart"

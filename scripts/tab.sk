@@ -1,0 +1,21 @@
+options:
+  worlds: lifesteal,Void,world
+
+on load:
+  broadcast "&aSkript placeholders loaded!"
+
+command /worldplayers:
+  description: Shows online players count per world
+  usage: /worldplayers
+  trigger:
+    set {_lifesteal} to size of all players in world "lifesteal"
+    set {_void} to size of all players in world "Void"
+    set {_world} to size of all players in world "world"
+    send "&dPlayers in lifesteal: &f%{_lifesteal}%"
+    send "&5Players in Void: &f%{_void}%"
+    send "&aPlayers in world: &f%{_world}%"
+
+on skript load:
+  register placeholder "players_lifesteal" with player:
+    return "%playerlistsize(lifesteal)%"
+

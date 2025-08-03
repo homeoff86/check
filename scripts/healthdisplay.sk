@@ -1,0 +1,13 @@
+on damage:
+	victim is a player:
+		loop players:
+			set score "&cHealth" below victim to (victim's health * 2) for loop-player
+			
+on heal:
+	event-entity is a player:
+		loop players:
+			set score "&cHealth" below event-entity to (event-entity's health * 2) for loop-player
+
+on join:
+	loop players:
+		set score "&cHealth" below player to (player's health * 2) for loop-player

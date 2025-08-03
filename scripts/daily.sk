@@ -1,0 +1,5 @@
+command /daily:
+    cooldown: 24 hours
+    cooldown message: &a&lPROPMC &8» &cYou have to wait 24 hours To get this reward 
+    trigger:
+        make console execute command  "crate key give %player% daily 1 "

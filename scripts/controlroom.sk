@@ -1,0 +1,41 @@
+on right click on red glazed terracotta:
+    if player has permission "control.room":
+        set block at location(-517, 238, 1058) to orange stained glass
+        set block at location(-517, 239, 1058) to orange stained glass
+        set block at location(-517, 240, 1058) to orange stained glass
+        set block at location(-517, 241, 1058) to orange stained glass
+
+        set block at location(-517, 238, 1059) to orange stained glass
+        set block at location(-517, 239, 1059) to orange stained glass
+        set block at location(-517, 240, 1059) to orange stained glass
+        set block at location(-517, 241, 1059) to orange stained glass
+
+        set block at location(-517, 238, 1060) to orange stained glass
+        set block at location(-517, 239, 1060) to orange stained glass
+        set block at location(-517, 240, 1060) to orange stained glass
+        set block at location(-517, 241, 1060) to orange stained glass
+
+        send "&a&lPROPMC &8» &cYou closed the door" to player
+    else:
+        send "&a&lPROPMC &8» &cYou don't have permission to do that!" to player
+
+on right click on green glazed terracotta:
+    if player has permission "control.room":
+        set block at location(-517, 238, 1058) to air
+        set block at location(-517, 239, 1058) to air
+        set block at location(-517, 240, 1058) to air
+        set block at location(-517, 241, 1058) to air
+
+        set block at location(-517, 238, 1059) to air
+        set block at location(-517, 239, 1059) to air
+        set block at location(-517, 240, 1059) to air
+        set block at location(-517, 241, 1059) to air
+
+        set block at location(-517, 238, 1060) to air
+        set block at location(-517, 239, 1060) to air
+        set block at location(-517, 240, 1060) to air
+        set block at location(-517, 241, 1060) to air
+
+        send "&a&lPROPMC &8» &aYou opened the door" to player
+    else:
+        send "&a&lPROPMC &8» &cYou don't have permission to do that!" to player

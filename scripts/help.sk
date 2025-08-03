@@ -1,0 +1,9 @@
+options:
+	SoundD: BLOCK_NOTE_BLOCK_PLING
+	SoundD-Volume: 1
+	SoundD-Pitch: 2
+
+command /help:
+	trigger:
+		send "&a&l(!) &fNeed help? Join our discord by doing §x§0§0§C§1§F§F/discord" to player
+		play sound "{@SoundD}" with volume {@SoundD-Volume} and pitch {@SoundD-Pitch}

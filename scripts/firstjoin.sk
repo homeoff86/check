@@ -1,0 +1,5 @@
+on first join:
+    execute console command "warp hub %player%"
+
+on join:
+    execute console command "warp hub %player%"

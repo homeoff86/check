@@ -1,0 +1,71 @@
+# Bounty Skript for Minecraft
+
+# Create a bounty on a player
+command /placebounty [<offlineplayer>] <number>: 
+    permission: bounty.place
+    permission message: <#FB0000>You don't have permission to place a bounty!
+    trigger:
+        if arg-1 is set:
+            if arg-2 > 0:  
+                if player's balance >= arg-2:  
+                    remove arg-2 from player's balance  
+                    add arg-2 to {bounty.%arg-1%}  
+                    send "<#FB0000>[Bounty] <#07FB0A>You have successfully placed a bounty of &f$%arg-2% <#07FB0A>on &f%arg-1%!" to player
+                    broadcast "<#FB0000>[Bounty] &7%player%&f has placed a bounty of <#FB0000>$%arg-2% &fon <#FB0000>%arg-1%!"
+                else:
+                    send "<#FB0000>[Bounty] <#FB0000>You don't have enough money to place this bounty!" to player
+            else:
+                send "<#FB0000>[Bounty] <#FB0000>The bounty amount must be greater than 0!" to player
+        else:
+            send "<#FB0000>[Bounty] <#FB0000>Please use the correct format: &f/placebounty [Player] <amount>" to player
+
+# Collect a bounty by killing a player
+on death of player:
+    victim is a player
+    attacker is a player
+    if {bounty.%victim%} is set:
+        set {_bounty} to {bounty.%victim%}
+        set {bounty.%victim%} to 0  
+        send "<#FB0000>[Bounty] &7%attacker% &fhas collected a bounty of <#FB0000>$%{_bounty}% &ffor killing <#FB0000>%victim%!" to all players
+        add {_bounty} to balance of attacker  
+        send "<#FB0000>[Bounty] &fYou have received <#FB0000>$%{_bounty}% &ffor killing <#FB0000>%victim%!" to attacker
+        send "<#FB0000>[Bounty] &7%attacker% &fhas collected your bounty of <#FB0000>$%{_bounty}%!" to victim
+
+# Check your own or another player's bounty
+command /checkbounty [<offlineplayer>]:
+    trigger:
+        if arg-1 is not set:  
+            if {bounty.%player%} is set:
+                send "<#FB0000>[Bounty] &fYou have a bounty of <#FB0000>$%{bounty.%player%}%!" to player
+            else:
+                send "<#FB0000>[Bounty] <#07FB0A>You don't have a bounty placed on you." to player
+        else:  
+            if {bounty.%arg-1%} is set:
+                send "<#FB0000>[Bounty] &7%arg-1% &fhas a bounty of <#FB0000>$%{bounty.%arg-1%}%!" to player
+            else:
+                send "<#FB0000>[Bounty] &7%arg-1% &fdoes not have a bounty placed on them." to player
+
+# Admin command to remove a bounty
+command /removebounty <offlineplayer>:
+    permission: bounty.admin
+    permission message: <#FB0000>You don't have permission to use this command!
+    trigger:
+        if {bounty.%arg-1%} is set:
+            delete {bounty.%arg-1%}  
+            send "<#FB0000>[Bounty] <#07FB0A>You have successfully removed the bounty on &f%arg-1%&a." to player
+            send "<#FB0000>[Bounty] #07FB0A>Your bounty has been removed by an Admin." to arg-1
+        else:
+            send "<#FB0000>[Bounty] &7%arg-1% <#07FB0A>does not have a bounty to remove." to player
+ 
+# Bounty help commands
+command /bounty: 
+    description: View all helpful commands
+    trigger:
+        send "<#FB0000> "
+        send "&7&m----------&r&7<&f 🔥 <#FB0000>Bounty Commands &f🔥 &7>&m----------"
+        send "<#FB0000> "
+        send "<#FB0000>/PlaceBounty &7[Player] <Amount>&f - &fPlace a bounty on a player."
+        send "<#FB0000>/CheckBounty&f &7[Player] - &fCheck your own or another player's bounty."
+        send "<#FB0000>/RemoveBounty&f &7[Player] - &fAdmin command to remove a bounty." 
+        send "<#FB0000> " 
+ 

@@ -1,0 +1,11 @@
+on death of player:
+    if attacker is not a player:
+        if attacker is set:
+            set the death message to "§x§F§F§0§0§0§0🗡 %attacker% has killed §x§F§F§0§0§0§0%victim% §x§F§F§0§0§0§0using §x§F§F§0§0§0§0%attacker's tool% 🗡"
+
+    if damage was caused by potion:
+        set the death message to "§x§F§F§0§0§0§0☠ §x§F§F§0§0§0§0%victim% §x§F§F§0§0§0§0was killed by magic 🗡"
+
+    if attacker is a player:
+        if attacker is set:
+            set the death message to "§x§F§F§0§0§0§0🗡 %attacker% §x§F§F§0§0§0§0has killed §x§F§F§0§0§0§0%victim%§x§F§F§0§0§0§0 using §x§F§F§0§0§0§0%attacker's tool% 🗡"

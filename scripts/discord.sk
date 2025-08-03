@@ -1,0 +1,16 @@
+options:
+	SoundD: BLOCK_NOTE_BLOCK_PLING
+	SoundD-Volume: 1
+	SoundD-Pitch: 2
+
+command /discord:
+	aliases: /server, /community, /dc
+	trigger:
+		send "<##45C3FF>&l⭐ DISCORD SERVER" to player
+		send "&r"
+		send "&fStay up to date with all <##45C3FF>announcements&f,"
+		send "<##45C3FF>giveaways&f, <##45C3FF>events &fand much more! join"
+		send "&fthe <##45C3FF>PropMC &fCommunity Discord today"
+		send "&r"
+		send "<##45C3FF>▶ <##45C3FF><link:https://discord.gg/8gD9UY8Qv3><##45C3FF>&lCLICK HERE.<##45C3FF> ◀"
+		play sound "{@SoundD}" with volume {@SoundD-Volume} and pitch {@SoundD-Pitch}

@@ -1,0 +1,55 @@
+options:
+    server-name: PROPMC # Server name, possibly in uppercase to fit
+    server-ip: propmc.minehut.gg # Ip of your server
+    server-theme: Gen / lifesteal server # Principal theme of your server
+
+    # Description:
+    # Line 37 to 41
+    # These line are used to display the text
+
+    # Head Skript part // Better to not change anything
+    symbol: █ # By Default use this symbol because it fit perfectly
+    head-size: 8 # Size of the displayed head in the chat. Use 8 per default
+
+import:
+    java.net.URL
+    javax.imageio.ImageIO
+
+function joinMessage(p: player, d: number = {@head-size}) :: strings:
+    set {_loc} to new URL("https://minotar.net/helm/%{_p}%/%{_d}%")
+    set {_image} to ImageIO.read({_loc})
+    set {_height} to {_image}.getHeight()
+    set {_width} to {_image}.getWidth()
+    set {_size} to {_d}
+    set {_mult1} to {_height} / {_size}
+    set {_mult2} to {_width} / {_size}
+    loop {_size} times:
+        loop {_size} times:
+            set {_rgb} to {_image}.getRGB((((loop-value-1) - 1) * {_mult2}), (((loop-value-2) - 1) * {_mult1}))
+            set {_color} to new (the class "java.awt.Color")({_rgb})
+            set {_chatcolor} to (the class "net.md_5.bungee.api.ChatColor").of({_color})
+            set {_image1::%loop-value-2%} to join {_image1::%loop-value-2%}, {_chatcolor}.toString(), "{@symbol}"
+    set {_image1::0}, {_image1::9} to "&8&m                                                            "
+
+    add "&r &f&lWELCOME &7to <##fdd835>&l{@server-name}" to {_image1::1}
+    add "&r &7({@server-theme})" to {_image1::2}
+    add "&r &fWelcome to PropMC, <##66bb6a>Cool&7" to {_image1::4}
+    add "&r <##fdd835>Server&7, Make sure to /fav the server" to {_image1::5}
+    add "&r <##DC143C>Enjoy Playing! ❤❤❤" to {_image1::6}
+    add "&r &f{@server-ip}" to {_image1::8}
+
+    send {_image1::*} to {_p}
+
+on join:
+    if {joins::*} contains player's uuid:
+        set the join message to "<##00FF00>✔ &7%player%"
+    else:
+        add player's uuid to {joins::*}
+        set the join message to "<##ffc107>&lNEW!&r &7%player% <##fdd835>#%size of {joins::*}%"
+    
+    wait 1 seconds
+    joinMessage(player)
+
+
+on leave:
+    set the leave message to "<##FF0000>✘ &7%player%"

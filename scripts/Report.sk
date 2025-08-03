@@ -1,0 +1,37 @@
+options:
+    botname: # Put your bot name into here.
+    token: # Bot Token
+    cooldown: 5 # this shows in minutes
+    cooldownmsg: &fᴄᴏᴏʟᴅᴏᴡɴ &6&l• &fYou're on report cooldown # Cooldown message so they dont spam it.
+    channelid: # Channel ID (Right-Click a Channel and Cop ID (Enable Developer mode on discord))
+    prefix: &fʀᴇᴘᴏʀᴛ &6&l•
+
+define new bot named "{@botname}":
+    token: "{@token}"
+    intents: default intents
+    policy: all
+    auto reconnect: true
+    compression: none
+
+command report [<offlineplayer>] [<string>]:
+    cooldown: {@cooldown} minutes
+    cooldown message: {@cooldownmsg}
+    trigger:
+        if arg-1 is set:
+            if arg-2 is set:
+                message "{@prefix} &fYou reported &e%arg-1% &ffor &e%arg-2% &7(All staff have been alerted)"
+                loop all players where [input has permission "staff.reports"]:
+                    send "%nl%{@prefix}%nl%&e%player% &freported &e%arg-1% &ffor &e%arg-2%%nl%" to loop-player
+                make embed:
+                    set title of embed to "**Report | %player%**"
+                    set embed color of the embed to yellow
+                    set description of embed to "Player ``%arg-1%``%nl%Reason ``%arg-2%``"
+                    set footer of embed to uuid of (arg-1)
+                    set timestamp of embed to now
+                post last embed to text channel with id "{@channelid}"
+            else if arg-2 isn't set:
+                message "{@prefix} &fIncorrect Syntax &7(/report <player> <reason>)"
+                cancel cooldown
+        else if arg-1 isn't set:
+            message "{@prefix} &fIncorrect Syntax &7(/report <player> <reason>)"
+            cancel cooldown

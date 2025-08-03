@@ -1,0 +1,25 @@
+function GUI(p: player):
+        set {_p}'s metadata tag "settingsGUI" to chest inventory with 3 rows named "              §x§F§B§0§8§0§8ꜱᴇᴛᴛɪɴɢꜱ"
+        set slot 10 of {_p}'s metadata tag "settingsGUI" to ender pearl named "<##7afc00>ᴛᴘᴀ ʀᴇqᴜᴇꜱᴛꜱ" with Lore "", "<##7afc00>⏺ &fClick to turn on and off teleport requests"
+        set slot 12 of {_p}'s metadata tag "settingsGUI" to paper named "<##03a3f9>ᴘʀɪᴠᴀᴛᴇ ᴍᴇꜱꜱᴀɢᴇꜱ" with Lore "", "<##03a3f9>⏺ &fClick to turn on and off private messaging"
+        set slot 14 of {_p}'s metadata tag "settingsGUI" to end crystal named "<##6408FB>ꜰᴀꜱᴛ ᴄʀʏꜱᴛᴀʟꜱ" with Lore "", "<##6408FB>⏺ &fClick to turn on and off faster crystaling"
+        set slot 16 of {_p}'s metadata tag "settingsGUI" to gold nugget named "<##FFF864>ᴛᴏɢɢʟᴇ ᴘᴀʏᴍᴇɴᴛꜱ" with Lore "", "<##FFF864>⏺ &fClick to turn on and off payments"
+        open {_p}'s metadata tag "settingsGUI" to {_p}
+
+command /options:
+    trigger:
+        GUI(player)
+
+on inventory click:
+    if event-inventory = player's metadata tag "settingsGUI":
+        cancel event
+        if index of event-slot = 14:
+            make player execute command "/fastcrystal"
+        if index of event-slot = 12:
+            make player execute command "/msgtoggle"
+        if index of event-slot = 16:
+            make player execute command "/paytoggle"
+        if index of event-slot = 10:
+            make player execute command "/tptoggle"
+
+## %__NONCE__%

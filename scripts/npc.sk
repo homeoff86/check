@@ -1,0 +1,8 @@
+every 10 seconds:
+    set {_count} to size of all players in world "lifesteal"
+    execute console command "holo edit NewYork setline 4 &fOnline: &#FF0000%{_count}%"
+
+
+every 10 seconds:
+    set {_count} to size of all players in world "world"
+    execute console command "holo edit Lifesteal setline 4 &fOnline: &a%{_count}%"
